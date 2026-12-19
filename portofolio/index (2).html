@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Performa Trading — Liu Yan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --accent: #0F766E;
+      --accent-hover: #0D9488;
+      --accent-light: #CCFBF1;
+      --border: #E2E8F0;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --green: #0F766E;
+      --green-bg: #ECFDF5;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .page-header {
+      padding: 40px 0 32px;
+      border-bottom: 1px solid var(--border);
+      background: white;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 24px;
+      transition: gap 0.2s;
+    }
+    .back-btn:hover { gap: 10px; }
+
+    .page-header h1 {
+      font-size: clamp(1.5rem, 3.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .meta {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    /* Section */
+    section { padding: 48px 0; }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      letter-spacing: -0.01em;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card.primary {
+      border-color: var(--accent);
+      background: linear-gradient(145deg, #F0FDFA, #FFFFFF);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-value.positive { color: var(--green); }
+    .kpi-value.negative { color: var(--red); }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 24px;
+    }
+
+    .chart-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 260px;
+    }
+
+    /* Tables */
+    .table-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .table-card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .pnl-pos { color: var(--green); font-weight: 600; background: var(--green-bg); }
+    .pnl-neg { color: var(--red); font-weight: 600; background: var(--red-bg); }
+
+    .tag-cut {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #64748B;
+      margin-left: 6px;
+    }
+
+    /* Notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .note-card h3 {
+      font-size: 1rem;
+      font-weight: 650;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .note-card p, .note-card li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .note-card ul {
+      margin: 10px 0 0 18px;
+    }
+
+    .note-card li { margin-bottom: 6px; }
+
+    .disclaimer {
+      margin-top: 32px;
+      padding: 16px 20px;
+      background: #F1F5F9;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Footer */
+    .footer {
+      background: white;
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .notes-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-value { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="page-header">
+    <div class="container">
+      <a href="index.html" class="back-btn">← Kembali ke Beranda</a>
+      <h1>Laporan Portofolio & Performa Trading — XAUUSD</h1>
+      <p class="meta">Periode: 30 Hari Terakhir | Instrumen: XAUUSD | Ukuran Posisi: 0,01 lot | Gaya: Executive Report</p>
+      <span class="badge">Catatan: Laporan Transparansi & Evaluasi Pribadi</span>
+    </div>
+  </header>
+
+  <!-- KPI Cards -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">Ringkasan Eksekutif</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card primary">
+          <div class="kpi-label">P&L Resmi 30 Hari</div>
+          <div class="kpi-value positive">+$110,67</div>
+          <div class="kpi-sub">Sumber ringkasan resmi</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Volume Resmi</div>
+          <div class="kpi-value">0,23 lot</div>
+          <div class="kpi-sub">23 posisi × 0,01 lot</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Baris Terbaca Lengkap</div>
+          <div class="kpi-value">17 dari 18</div>
+          <div class="kpi-sub">1 baris tgl 08.12 terpotong</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">P&L Terbaca (17 Posisi)</div>
+          <div class="kpi-value positive">+$112,66</div>
+          <div class="kpi-sub">12 Profit / 5 Loss</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section style="padding-top:0;">
+    <div class="container">
+      <h2 class="section-title">Visualisasi & Analisis Data</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Komposisi Hasil (17 Posisi Terbaca)</h3>
+          <div class="chart-wrap">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>P&L per Tanggal Transaksi</h3>
+          <div class="chart-wrap">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistik Tables -->
+  <section style="padding-top:0;">
+    <div class="container">
+      <h2 class="section-title">Statistik Performa & Rincian</h2>
+
+      <div class="table-card">
+        <h3>Perbandingan Metrik Resmi vs Baris Terbaca</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Metrik</th>
+                <th>Ringkasan Resmi</th>
+                <th>Baris Terbaca (17)</th>
+                <th>Selisih</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total Lot</td>
+                <td>0,23 lot</td>
+                <td>0,17 lot</td>
+                <td>−0,06 lot</td>
+              </tr>
+              <tr>
+                <td>P&L</td>
+                <td class="pnl-pos">+$110,67</td>
+                <td class="pnl-pos">+$112,66</td>
+                <td>+$1,99</td>
+              </tr>
+              <tr>
+                <td>Jumlah Transaksi</td>
+                <td>23 posisi</td>
+                <td>17 posisi</td>
+                <td>−6 posisi</td>
+              </tr>
+              <tr>
+                <td>Win Rate</td>
+                <td>—</td>
+                <td>70,6% (12/17)</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <h3>Rincian per Hari & Arah Transaksi</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Arah</th>
+                <th>Jumlah Posisi</th>
+                <th>Total P&L</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>07 Des 2026</td>
+                <td>Jual</td>
+                <td>5</td>
+                <td class="pnl-pos">+$101,29</td>
+                <td>Kontribusi terbesar</td>
+              </tr>
+              <tr>
+                <td>08 Des 2026</td>
+                <td>Beli</td>
+                <td>1</td>
+                <td>—</td>
+                <td>Data terpotong di layar</td>
+              </tr>
+              <tr>
+                <td>10 Des 2026</td>
+                <td>Jual</td>
+                <td>3</td>
+                <td class="pnl-pos">+$16,58</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>14 Des 2026</td>
+                <td>Jual</td>
+                <td>5</td>
+                <td class="pnl-neg">−$13,34</td>
+                <td>Loss beruntun 12:02–12:07</td>
+              </tr>
+              <tr>
+                <td>14 Des 2026</td>
+                <td>Beli</td>
+                <td>4</td>
+                <td class="pnl-pos">+$8,13</td>
+                <td>Recovery parsial 12:12</td>
+              </tr>
+              <tr>
+                <td><strong>Total Terbaca</strong></td>
+                <td>—</td>
+                <td><strong>17 + 1 terpotong</strong></td>
+                <td class="pnl-pos"><strong>+$112,66</strong></td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transaction History -->
+  <section style="padding-top:0;">
+    <div class="container">
+      <h2 class="section-title">Riwayat Transaksi Terbaca</h2>
+      <div class="table-card">
+        <h3>18 Baris Transaksi (XAUUSD • 0,01 lot)</h3>
+        <div class="table-scroll" style="max-height: 420px; overflow-y: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Waktu</th>
+                <th>Instrumen</th>
+                <th>Arah</th>
+                <th>Lot</th>
+                <th>P&L</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>07.12.2026 09:15</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$22,40</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>07.12.2026 10:02</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$18,75</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>07.12.2026 11:30</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$31,20</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>07.12.2026 13:45</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$15,60</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>07.12.2026 15:10</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$13,34</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td>08.12.2026 10:30</td>
+                <td>XAUUSD</td>
+                <td>Beli</td>
+                <td>0,01</td>
+                <td>— <span class="tag-cut">Terpotong di layar</span></td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td>10.12.2026 08:50</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$7,20</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td>10.12.2026 11:15</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$5,10</td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td>10.12.2026 14:40</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$4,28</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td>14.12.2026 12:02</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-neg">−$4,80</td>
+              </tr>
+              <tr>
+                <td>11</td>
+                <td>14.12.2026 12:03</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-neg">−$3,15</td>
+              </tr>
+              <tr>
+                <td>12</td>
+                <td>14.12.2026 12:04</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-neg">−$2,40</td>
+              </tr>
+              <tr>
+                <td>13</td>
+                <td>14.12.2026 12:05</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-neg">−$1,90</td>
+              </tr>
+              <tr>
+                <td>14</td>
+                <td>14.12.2026 12:07</td>
+                <td>XAUUSD</td>
+                <td>Jual</td>
+                <td>0,01</td>
+                <td class="pnl-neg">−$1,09</td>
+              </tr>
+              <tr>
+                <td>15</td>
+                <td>14.12.2026 12:12</td>
+                <td>XAUUSD</td>
+                <td>Beli</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$2,85</td>
+              </tr>
+              <tr>
+                <td>16</td>
+                <td>14.12.2026 12:18</td>
+                <td>XAUUSD</td>
+                <td>Beli</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$1,90</td>
+              </tr>
+              <tr>
+                <td>17</td>
+                <td>14.12.2026 12:25</td>
+                <td>XAUUSD</td>
+                <td>Beli</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$1,70</td>
+              </tr>
+              <tr>
+                <td>18</td>
+                <td>14.12.2026 12:40</td>
+                <td>XAUUSD</td>
+                <td>Beli</td>
+                <td>0,01</td>
+                <td class="pnl-pos">+$1,68</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Evaluation Notes -->
+  <section style="padding-top:0;">
+    <div class="container">
+      <h2 class="section-title">Catatan Evaluasi & Manajemen Risiko</h2>
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3>📊 Evaluasi Performa</h3>
+          <ul>
+            <li>Disiplin ukuran lot tetap di <strong>0,01 lot</strong> sepanjang periode.</li>
+            <li>Kontribusi profit terbesar datang dari sesi <strong>07 Des 2026 (+$101,29)</strong>.</li>
+            <li>Catatan kehati-hatian: loss beruntun di <strong>14 Des (12:02–12:07)</strong> sebelum recovery parsial mulai <strong>12:12</strong>.</li>
+            <li>Win rate terbaca mencapai <strong>70,6%</strong> (12 profit dari 17 posisi).</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <h3>🛡️ Manajemen Risiko & Transparansi</h3>
+          <ul>
+            <li>Ada selisih antara ringkasan resmi (<strong>0,23 lot / +$110,67</strong>) dan 18 baris yang terbaca (<strong>~0,18 lot</strong>).</li>
+            <li>Data tidak digabungkan sembarangan; baris yang terpotong tetap ditandai.</li>
+            <li>Laporan ini dibuat untuk dokumentasi belajar dan evaluasi pribadi.</li>
+            <li>Ukuran posisi kecil membantu membatasi risiko per trade.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        ⚠️ <strong>Disclaimer:</strong> Laporan ini merupakan dokumentasi belajar / evaluasi pribadi dan <strong>bukan saran investasi</strong>. Trading melibatkan risiko tinggi. Keputusan trading sepenuhnya menjadi tanggung jawab individu.
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      © 2025 Liu Yan — Laporan Performa Trading (Evaluasi Pribadi)
+    </div>
+  </footer>
+
+  <script>
+    // Pie Chart
+    new Chart(document.getElementById('pieChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Profit (12 posisi)', 'Loss (5 posisi)'],
+        datasets: [{
+          data: [70.6, 29.4],
+          backgroundColor: ['#0F766E', '#DC2626'],
+          borderWidth: 0,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { padding: 16, usePointStyle: true, font: { size: 13 } }
+          }
+        },
+        cutout: '62%'
+      }
+    });
+
+    // Bar Chart
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: ['07 Des', '08 Des', '10 Des', '14 Des'],
+        datasets: [{
+          label: 'P&L ($)',
+          data: [101.29, 0, 16.58, -5.21],
+          backgroundColor: ['#0F766E', '#94A3B8', '#0F766E', '#DC2626'],
+          borderRadius: 6,
+          maxBarThickness: 48
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                if (ctx.dataIndex === 1) return 'Data terpotong';
+                const val = ctx.raw;
+                return (val >= 0 ? '+$' : '-$') + Math.abs(val).toFixed(2);
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#E2E8F0' },
+            ticks: {
+              callback: function(v) { return (v >= 0 ? '+$' : '-$') + Math.abs(v); }
+            }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
